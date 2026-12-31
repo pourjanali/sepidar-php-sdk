@@ -1,444 +1,146 @@
-# 🚀 Sepidar PHP SDK
+# Sepidar PHP SDK
 
-<p align="center">
-  <a href="#"><img src="https://img.shields.io/badge/PHP-8.0%2B-blue.svg" alt="PHP Version"></a>
-  <a href="#"><img src="https://img.shields.io/badge/Dependencies-Zero-brightgreen.svg" alt="Dependencies"></a>
-  <a href="#"><img src="https://img.shields.io/badge/License-MIT-darkgreen.svg" alt="License"></a>
-  <a href="#"><img src="https://img.shields.io/badge/Persistence-Enabled-success.svg" alt="Persistence"></a>
-  <a href="#"><img src="https://img.shields.io/badge/Auth%20Methods-2-orange.svg" alt="Authentication Methods"></a>
-</p>
+[فارسی](#fa) · [English](#en) · [Swagger](https://pourjanali.github.io/sepidar-api-docs/) · [OpenAPI 112](https://pourjanali.github.io/sepidar-api-docs/sepidar-api.json) · [MIT](License)
 
-<p align="center">
-A dependency-free, lightweight PHP SDK for seamless integration with the Sepidar API with built-in authentication persistence and dual authentication methods.
-</p>
-<p align="center">
-یک SDK سبک و بدون وابستگی برای اتصال آسان به وب‌سرویس سپیدار در PHP با قابلیت ذخیره‌سازی وضعیت احراز هویت و دو روش احراز هویت
-</p>
+ECommerce authentication and legacy integrations · ورود با کد اتصال و روش‌های قبلی
 
----
+<a id="fa"></a>
+<div dir="rtl">
 
-## 📚 Related Resources
+## فارسی
 
-- 🌐 **Swagger API Docs (v111):** [https://pourjanali.github.io/sepidar-api-docs](https://pourjanali.github.io/sepidar-api-docs)  
-- 📚 **API Docs Repository:** [https://github.com/pourjanali/sepidar-api-docs](https://github.com/pourjanali/sepidar-api-docs)
-- ⭕️ **Interactive Demo:** [http://sepidar-php.freehost.io/](http://sepidar-php.freehost.io/)
+### راه‌اندازی
 
----
+فایل [SepidarECommerceClient.php](SepidarECommerceClient.php) را کنار اسکریپت خود قرار دهید. PHP 8 با افزونهٔ cURL کافی است و Composer لازم نیست. مقادیر زیر را در محیط اجرای PHP تنظیم کنید. کلاس فایل `.env` را خودکار نمی‌خواند.
 
-## 🎯 Overview
-
-This SDK provides a straightforward and hassle-free way to connect your PHP applications to the Sepidar accounting system's web services.  
-It's designed to be portable, with **zero external dependencies**, making it perfect for any PHP environment — including shared hosting or projects without Composer.
-
-**✨ NEW: Dual Authentication Methods & Built-in Persistence** - The SDK now supports two authentication approaches and automatically saves authentication state between requests.
-
-این SDK یک راهکار ساده و بی‌دردسر برای اتصال برنامه‌های PHP شما به وب‌سرویس سیستم حسابداری سپیدار فراهم می‌کند.  
-این پکیج با هدف پرتابل بودن و **بدون هیچ گونه وابستگی خارجی** طراحی شده و برای هر محیط PHP، از جمله هاست‌های اشتراکی یا پروژه‌هایی که از Composer استفاده نمی‌کنند، ایده‌آل است.
-
-**✨ جدید: دو روش احراز هویت و ذخیره‌سازی خودکار** - اکنون SDK از دو روش احراز هویت پشتیبانی می‌کند و به طور خودکار وضعیت احراز هویت را بین درخواست‌ها ذخیره می‌کند.
-
----
-
-## 🔐 Authentication Methods (روش‌های احراز هویت)
-
-### Method 1: Traditional Login (روش اول: لاگین سنتی) - **RECOMMENDED**
-
-This method uses username/password to authenticate and automatically handles the complete Sepidar authentication flow:
-
-1. **Device Registration** - Register your application with Sepidar
-2. **Public Key Extraction** - Extract and cache the RSA public key
-3. **User Login** - Authenticate with credentials
-4. **Token Management** - Automatically handle token expiration (23 hours)
-
-```php
-$client->login('username', 'password');
+```dotenv
+SEPIDAR_API_URL=http://localhost:7373/api
+SEPIDAR_CONNECTION_CODE=replace-with-test-code
 ```
 
-**✅ Advantages:**
-- Standard Sepidar authentication flow
-- Automatic token refresh
-- Secure credential-based authentication
-- Unique user session
+### نمونهٔ ورود، تمدید و لغو آزمایشی
 
-**🎯 Recommended For:**
-- Single application instances
-- Standard web applications
-- Scenarios where you control the credentials
-
-### Method 2: Direct Keys (روش دوم: کلیدهای مستقیم)
-
-This method allows you to provide pre-authenticated headers directly:
+این نمونه در انتها نشست را لغو می‌کند. درخواست‌های کاری را پس از ورود و پیش از لغو قرار دهید.
 
 ```php
-$client->setDirectKeys(
-    $integrationId,
-    $arbitraryCode, 
-    $encArbitraryCode,
-    $generationVersion,
-    $bearerToken
-);
-```
+use App\Sepidar\SepidarECommerceClient;
 
-**🔄 Use Case:**
-- Multiple application instances connecting to the same Sepidar service
-- Distributed systems
-- Scenarios where you need to share authentication between applications
-
-**⚠️ Important Note about Sepidar Single-User Limitation:**
-The Sepidar web service is inherently **single-user** and maintains data internally. If multiple applications try to register and login separately, you'll encounter conflicts. The direct keys method solves this by allowing shared authentication headers across multiple instances.
-
-سرویس وب سپیدار ذاتاً **تک کاربره** است و داده‌ها را به صورت داخلی نگهداری می‌کند. اگر چندین برنامه سعی کنند به طور جداگانه ثبت و لاگین کنند، با خطا مواجه خواهید شد. روش کلیدهای مستقیم این مشکل را با اجازه دادن به اشتراک‌گذاری هدرهای احراز هویت بین چندین نمونه برنامه حل می‌کند.
-
----
-
-## 🏆 Recommendation (توصیه)
-
-### **Use Traditional Login Method** (استفاده از روش لاگین سنتی)
-
-We strongly recommend using the **Traditional Login Method** for most use cases because:
-
-1. **Unique User Sessions** - Creates proper user sessions in Sepidar
-2. **Standard Flow** - Follows Sepidar's intended authentication process
-3. **Automatic Management** - SDK handles all complexity automatically
-4. **Security** - Proper credential-based authentication
-
-ما به شدت استفاده از **روش لاگین سنتی** را برای اکثر موارد استفاده توصیه می‌کنیم زیرا:
-
-1. **سشن‌های کاربری یکتا** - سشن‌های کاربری مناسب در سپیدار ایجاد می‌کند
-2. **فرآیند استاندارد** - فرآیند احراز هویت مورد نظر سپیدار را دنبال می‌کند
-3. **مدیریت خودکار** - SDK تمام پیچیدگی‌ها را به طور خودکار مدیریت می‌کند
-4. **امنیت** - احراز هویت مبتنی بر اعتبار مناسب
-
-### **When to Use Direct Keys** (چه زمانی از کلیدهای مستقیم استفاده کنیم)
-
-Only use the direct keys method when:
-- You have multiple applications connecting to the same Sepidar instance
-- You're building a distributed system
-- You need to avoid multiple device registrations
-
-فقط زمانی از روش کلیدهای مستقیم استفاده کنید که:
-- چندین برنامه دارید که به یک نمونه سپیدار متصل می‌شوند
-- در حال ساخت یک سیستم توزیع شده هستید
-- نیاز به جلوگیری از ثبت چندین دستگاه دارید
-
----
-
-## ⚡ Quick Start (شروع سریع)
-
-### Method 1: Traditional Login (روش لاگین سنتی)
-
-```php
-<?php
-require_once 'SepidarApiClient.php';
-
-use App\Sepidar\SepidarApiClient;
-
-$config = [
-    'api_url' => 'http://127.0.0.1:7373/api',
-    'serial' => 'YOUR_SEPIDAR_SERIAL',
-    'version' => '110',
-    'username' => 'web',
-    'password' => 'web'
-];
-
-try {
-    $client = new SepidarApiClient(
-        $config['api_url'],
-        $config['serial'], 
-        $config['version']
-    );
-    
-    // Login handles entire auth flow automatically
-    $loginResult = $client->login($config['username'], $config['password']);
-    
-    if ($loginResult['success']) {
-        echo "✅ Login successful!\n";
-        
-        // Use authenticated requests
-        $items = $client->getItems();
-        print_r($items);
-    }
-    
-} catch (Exception $e) {
-    echo "❌ Error: " . $e->getMessage();
+require_once __DIR__ . '/SepidarECommerceClient.php';
+$client = new SepidarECommerceClient(getenv('SEPIDAR_API_URL'));
+$login = $client->login(getenv('SEPIDAR_CONNECTION_CODE'));
+if (!$login['success']) {
+    throw new RuntimeException($login['message']);
 }
-```
 
-### Method 2: Direct Keys (روش کلیدهای مستقیم)
-
-```php
-<?php
-require_once 'SepidarApiClient.php';
-
-use App\Sepidar\SepidarApiClient;
-
-$config = [
-    'api_url' => 'http://127.0.0.1:7373/api',
-    'integration_id' => 'YOUR_INTEGRATION_ID',
-    'arbitrary_code' => 'YOUR_ARBITRARY_CODE',
-    'enc_arbitrary_code' => 'YOUR_ENC_ARBITRARY_CODE', 
-    'generation_version' => '110',
-    'bearer_token' => 'YOUR_BEARER_TOKEN'
-];
-
-try {
-    $client = new SepidarApiClient(
-        $config['api_url'],
-        'direct_keys_mode', // Dummy serial for direct keys mode
-        $config['generation_version']
-    );
-    
-    // Set direct authentication keys
-    $client->setDirectKeys(
-        $config['integration_id'],
-        $config['arbitrary_code'],
-        $config['enc_arbitrary_code'],
-        $config['generation_version'],
-        $config['bearer_token']
-    );
-    
-    // Use authenticated requests directly
-    $items = $client->getItems();
-    print_r($items);
-    
-} catch (Exception $e) {
-    echo "❌ Error: " . $e->getMessage();
-}
-```
-
----
-
-## 🛠️ Installation (نصب)
-
-### Method 1: Manual Installation (نصب دستی)
-```php
-require_once 'path/to/SepidarApiClient.php';
-```
-
-### Method 2: Composer
-```bash
-composer require pourjanali/sepidar-php-sdk
-```
-
-> ⚠️ **Laravel Integration Guide**
->
-> If you're using Laravel framework, we provide separate repository with sample code and ready-to-use Service Classes for faster implementation.
->
-> 📋 **[View Laravel Examples & Guide](https://github.com/pourjanali/sepidar-laravel)**
-
----
-
-## 🎪 Interactive Demo (دموی تعاملی)
-
-We provide a comprehensive demo file `example-with-two-authentication-methods.php` that includes:
-
-- **Dual Method Support** - Switch between both authentication methods
-- **Real-time Headers Display** - See exactly what headers are being sent
-- **Authentication Status** - Monitor current auth state
-- **Cache Management** - Clear cache or force re-login
-- **Beautiful Persian UI** - Professional interface with Vazirmatn font
-
-ما یک فایل دموی جامع `example-with-two-authentication-methods.php` ارائه می‌دهیم که شامل:
-
-- **پشتیبانی از هر دو روش** - بین دو روش احراز هویت سوییچ کنید
-- **نمایش لحظه‌ای هدرها** - دقیقاً ببینید چه هدرهایی ارسال می‌شوند
-- **وضعیت احراز هویت** - وضعیت فعلی احراز هویت را مانیتور کنید
-- **مدیریت کش** - کش را پاک کنید یا لاگین مجدد اجباری انجام دهید
-- **رابط کاربری فارسی زیبا** - رابط کاربری حرفه‌ای با فونت وزیرمتن
-
-### Running the Demo (اجرای دمو)
-
-1. Place files in your web directory
-2. Access via browser: `http://your-server/sepidar-demo/example-with-two-authentication-methods.php`
-3. Choose your preferred authentication method
-4. Enter your credentials and test the connection
-
----
-
-## 🔧 Core Features (ویژگی‌های اصلی)
-
-### 🎯 Authentication & Security
-- **Dual Auth Methods** - Traditional login + direct keys support
-- **Auto Token Management** - 23-hour token lifetime with automatic handling
-- **RSA Encryption** - Secure public key encryption for requests
-- **Header Validation** - Real-time header display for debugging
-
-### ⚡ Performance & Optimization  
-- **Zero Dependencies** - No Guzzle, phpseclib, or Composer required
-- **Smart Caching** - Automatic persistence of device registration and tokens
-- **State Optimization** - Skip redundant operations on subsequent requests
-- **Memory Efficient** - Single class design with minimal overhead
-
-### 🔄 State Management
-- **Auth Status Monitoring** - Real-time authentication state tracking
-- **Cache Control** - Manual cache clearance and force login options
-- **Serial-based Storage** - Separate cache for each Sepidar serial
-- **Token Recovery** - Automatic handling of expired tokens
-
----
-
-## 📖 API Reference (مرجع API)
-
-### Core Methods (متدهای اصلی)
-
-#### Authentication Methods (متدهای احراز هویت)
-```php
-// Method 1: Traditional Login
-$client->login(string $username, string $password): array
-
-// Method 2: Direct Keys  
-$client->setDirectKeys(
-    string $integrationId,
-    string $arbitraryCode,
-    string $encArbitraryCode, 
-    string $generationVersion,
-    string $token
-): void
-
-// Force fresh login (ignore cache)
-$client->forceLogin(string $username, string $password): array
-```
-
-#### API Methods (متدهای API)
-```php
-// Get items list (requires authentication)
-$client->getItems(): array
-
-// Generic GET request
-$client->get(string $endpoint): array
-
-// Generic POST request  
-$client->post(string $endpoint, array $data = []): array
-```
-
-#### State Management (مدیریت وضعیت)
-```php
-// Check current authentication status
-$client->getAuthStatus(): array
-
-// Check if device is registered
-$client->isDeviceRegistered(): bool
-
-// Check if user is logged in
-$client->isLoggedIn(): bool
-
-// Get cached token
-$client->getCachedToken(): ?string
-
-// Clear all authentication cache
-$client->clearAuthState(): void
-```
-
----
-
-## 🚨 Troubleshooting (عیب‌یابی)
-
-### Common Issues (مشکلات رایج)
-
-#### Authentication Problems (مشکلات احراز هویت)
-- **"Device registration failed"** - Verify Sepidar service is running on port 7373
-- **"Invalid credentials"** - Check username/password in Sepidar system
-- **"Token expired"** - Use `forceLogin()` or wait for auto-refresh
-
-#### Connection Issues (مشکلات اتصال)
-- **"cURL extension not enabled"** - Enable `extension=curl` in php.ini
-- **"OpenSSL extension not enabled"** - Enable `extension=openssl` in php.ini  
-- **"No host part in URL"** - Verify API URL format (include http://)
-
-#### Cache Issues (مشکلات کش)
-- **"Cache not working"** - Check directory permissions for storage path
-- **"Multiple device registration"** - Use direct keys method for multiple instances
-
-### Testing Checklist (چک‌لیست تست)
-
-- [ ] Sepidar service running on `http://127.0.0.1:7373`
-- [ ] Port 7373 accessible from your application
-- [ ] cURL and OpenSSL extensions enabled
-- [ ] Valid Sepidar serial and credentials
-- [ ] Write permissions for cache directory (if using persistence)
-
----
-
-## 📊 Performance Comparison (مقایسه عملکرد)
-
-| Operation | Traditional Login | Direct Keys |
-|-----------|-------------------|-------------|
-| First Request | Full auth flow (reg + login) | Direct API calls |
-| Subsequent Requests | Cached headers | Direct API calls |
-| Multiple Instances | Conflicts possible | Perfect for scaling |
-| Token Management | Automatic (23h) | Manual management |
-| Recommended For | Single applications | Distributed systems |
-
----
-
-## 🔄 Migration Guide (راهنمای مهاجرت)
-
-### From Single to Multiple Instances (از تک نمونه به چند نمونه)
-
-If you're moving from a single application to multiple instances:
-
-1. **Current Setup**: Using Traditional Login in one application
-2. **Problem**: Cannot register multiple devices with same credentials
-3. **Solution**: Switch to Direct Keys method
-
-```php
-// Get current headers from working instance
 $headers = $client->getAuthenticatedHeaders();
-
-// Use these headers in other instances
-$client->setDirectKeys(
-    $headers['IntegrationID'],
-    $headers['ArbitraryCode'],
-    $headers['EncArbitraryCode'], 
-    $headers['GenerationVersion'],
-    str_replace('Bearer ', '', $headers['Authorization'])
-);
+// $items = $client->get('Items', $integration);
+$refresh = $client->refresh();
+if (!$refresh['success']) {
+    throw new RuntimeException($refresh['message']);
+}
+$logout = $client->revoke();
+if (!$logout['success']) {
+    throw new RuntimeException($logout['message']);
+}
 ```
 
----
+### درخواست احرازشده
 
-## 🤝 Contributing (مشارکت)
+متدهای `get($path, $integration)` و `post($path, $body, $integration)` توکن دسترسی را با Bearer می‌فرستند. برای مسیرهایی که فقط Bearer می‌خواهند، آرگومان آخر را حذف کنید. طبق تعریف `GET /Items` در نسخهٔ ۱۱۲، چهار هدر زیر لازم است. سه مقدار اول را از فرایند یکپارچه‌سازی خود تأمین کنید. کلاس جدید این مقادیر را تولید نمی‌کند.
 
-We welcome contributions! Please feel free to:
+```php
+$integration = [
+    'IntegrationID' => $integrationId,
+    'ArbitraryCode' => $uuid,
+    'EncArbitraryCode' => $encryptedCode,
+    'GenerationVersion' => 101,
+];
+$items = $client->get('Items', $integration);
+```
 
-- Submit pull requests for new features or bug fixes
-- Open issues for any bugs or feature requests
-- Improve documentation
-- Share your use cases and experiences
+### مدیریت نشست و خطا
 
-از مشارکت شما استقبال می‌کنیم! لطفاً:
+- خروجی موفق شامل `success`، `status` و `data` است. در خطا `message` را بررسی کنید. وضعیت صفر یعنی پاسخ HTTP در دسترس نیست. پیش از ورود یا پس از لغو، دریافت هدرها خطای `LogicException` می‌دهد.
+- برای هر حساب و آدرس، نمونهٔ جدا بسازید. نشست فقط در حافظه است. در اجرای بعدی با `refresh($savedRefreshToken)` نشست را از سر بگیرید و پس از موفقیت، `data.RefreshToken` جدید را در محل امن جایگزین کنید. برای لغو مستقیم از `revoke($savedRefreshToken)` استفاده کنید.
+- تمدید دستی است. خطای تمدید یا لغو، توکن‌های قبلی را از حافظه حذف نمی‌کند. در خطای ۴۰۱ ابتدا اعتبار توکن، هدرها و دسترسی را بررسی کنید. درخواست ثبت سند را خودکار تکرار نکنید.
+- بیرون از محیط محلی از HTTPS استفاده کنید. کد اتصال، هدرها و پاسخ ورود و تمدید را در لاگ یا خروجی عمومی قرار ندهید.
 
-- درخواست‌های pull برای ویژگی‌های جدید یا رفع خطاها ارسال کنید
-- issue برای باگ‌ها یا درخواست ویژگی‌های جدید ایجاد کنید
-- مستندات را بهبود بخشید
-- موارد استفاده و تجربیات خود را به اشتراک بگذارید
+### روش‌های قبلی
 
-## 📄 License (مجوز)
+[کلاینت قبلی](SepidarApiClient.php) برای ورود با سریال، نسخه، نام کاربری و رمز یا `setDirectKeys()` حفظ شده است. به OpenSSL و cURL نیاز دارد. [نمونه‌ها](examples/) را فقط در محیط آزمایش اجرا کنید. کلاینت قدیمی اعتبار گواهی TLS را بررسی نمی‌کند و برخی نمونه‌ها اطلاعات ورود را چاپ می‌کنند. [نمونهٔ CLI جدید](examples/example-ecommerce.php) با `php examples/example-ecommerce.php` اجرا می‌شود و در پایان برای لغو نشست تلاش می‌کند.
 
-This project is licensed under the MIT License. See the [LICENSE](LICENSE) file for details.
+</div>
 
-این پروژه تحت مجوز MIT منتشر شده است. برای جزئیات بیشتر به فایل [LICENSE](LICENSE) مراجعه کنید.
+<a id="en"></a>
 
----
+## English
 
-## 🎉 What's New in v2.1
+### Setup
 
-- **Dual Authentication Methods** - Traditional login + direct keys support
-- **Enhanced Header Display** - Real-time visibility of authentication headers
-- **Improved Documentation** - Comprehensive guides for both methods
-- **Better Error Handling** - Detailed error messages and troubleshooting
-- **Interactive Demo** - Web interface to test both authentication methods
+Copy [SepidarECommerceClient.php](SepidarECommerceClient.php) next to your script. Use PHP 8 with cURL. No Composer installation is required. Export the following variables in the PHP process environment. The class does not load dotenv files.
 
-**شروع سریع**: فایل `example-with-two-authentication-methods.php` را اجرا کنید - این فایل تمام قابلیت‌های جدید از جمله پشتیبانی از دو روش احراز هویت، نمایش لحظه‌ای هدرها و رابط مدیریت کش را نمایش می‌دهد.
+```dotenv
+SEPIDAR_API_URL=http://localhost:7373/api
+SEPIDAR_CONNECTION_CODE=replace-with-test-code
+```
 
----
+### Sign in, rotate and revoke a test session
 
-## 📞 Support & Community (پشتیبانی و جامعه)
+This example revokes the session at the end. Place application calls after login and before revoke.
 
-- **GitHub Issues**: [Report bugs or request features](https://github.com/pourjanali/sepidar-php-sdk/issues)
-- **Documentation**: [Complete API documentation](https://pourjanali.github.io/sepidar-api-docs)
-- **Examples**: [Working code examples](https://github.com/pourjanali/sepidar-php-sdk/tree/main/examples)
+```php
+use App\Sepidar\SepidarECommerceClient;
 
-**یادآوری مهم**: همیشه از روش لاگین سنتی استفاده کنید مگر اینکه واقعاً نیاز به اتصال چندین برنامه به یک نمونه سپیدار داشته باشید. این روش استانداردتر، امن‌تر و بهتر مدیریت می‌شود.
+require_once __DIR__ . '/SepidarECommerceClient.php';
+$client = new SepidarECommerceClient(getenv('SEPIDAR_API_URL'));
+$login = $client->login(getenv('SEPIDAR_CONNECTION_CODE'));
+if (!$login['success']) {
+    throw new RuntimeException($login['message']);
+}
 
-**Important Reminder**: Always use the Traditional Login method unless you genuinely need multiple applications connecting to the same Sepidar instance. This method is more standard, secure, and better managed.
+$headers = $client->getAuthenticatedHeaders();
+// $items = $client->get('Items', $integration);
+$refresh = $client->refresh();
+if (!$refresh['success']) {
+    throw new RuntimeException($refresh['message']);
+}
+$logout = $client->revoke();
+if (!$logout['success']) {
+    throw new RuntimeException($logout['message']);
+}
+```
+
+### Authenticated requests
+
+`get($path, $integration)` and `post($path, $body, $integration)` add the access token as a Bearer credential. Omit the last argument for Bearer-only endpoints. The API 112 schema for `GET /Items` requires the four headers below. Provide the first three values from your integration workflow. The new class does not generate them.
+
+```php
+$integration = [
+    'IntegrationID' => $integrationId,
+    'ArbitraryCode' => $uuid,
+    'EncArbitraryCode' => $encryptedCode,
+    'GenerationVersion' => 101,
+];
+$items = $client->get('Items', $integration);
+```
+
+### Session and error handling
+
+- Success returns `success`, `status` and `data`. Check `message` on failure. Status zero means no HTTP response is available. Requesting headers before login or after revoke throws `LogicException`.
+- Use one instance per account and URL. State is in memory only. Resume in another process with `refresh($savedRefreshToken)`. Replace the stored secret with the new `data.RefreshToken` after success. Use `revoke($savedRefreshToken)` for direct revocation.
+- Refresh is explicit. Failed refresh or revoke leaves local tokens unchanged. On 401, check credentials, headers and permissions before retrying. Avoid automatic retries for writes.
+- Use HTTPS outside local development. Keep the connection code, headers and token responses out of logs and public output.
+
+### Legacy authentication
+
+The [original client](SepidarApiClient.php) supports serial and generation version with username/password or `setDirectKeys()`. It requires OpenSSL and cURL. Use the [legacy examples](examples/) only in a test environment. The legacy transport disables TLS certificate verification and some examples print credentials. Run the [new CLI example](examples/example-ecommerce.php) with `php examples/example-ecommerce.php`. It attempts revocation on exit.
+
+## ECommerce API · قرارداد درخواست‌ها
+
+| POST · relative to `/api` | JSON body · بدنه | HTTP 201 · پاسخ |
+| --- | --- | --- |
+| `/Users/ECommerceLogin` | `{"ConnectionCode":"…"}` | `AccessToken`, `RefreshToken`, `UserID`, `Title` |
+| `/Users/ECommerceRefresh` | `{"RefreshToken":"…"}` | `AccessToken`, `RefreshToken`, `UserID`, `Title` |
+| `/Users/ECommerceRevoke` | `{"RefreshToken":"…"}` | Response envelope · پاسخ سرویس |
+
+[Desktop tester](https://github.com/pourjanali/SepidarAPITester) · [PHP SDK](https://github.com/pourjanali/sepidar-php-sdk) · [Laravel examples](https://github.com/pourjanali/sepidar-laravel)
